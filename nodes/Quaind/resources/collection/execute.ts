@@ -1,11 +1,28 @@
-import type {
-	IDataObject,
-	IExecuteSingleFunctions,
-	IHttpRequestOptions,
-	INodeProperties,
+import {
+	NodeApiError,
+	NodeOperationError,
+	type IDataObject,
+	type IExecuteSingleFunctions,
+	type IHttpRequestOptions,
+	type IN8nHttpFullResponse,
+	type INodeExecutionData,
+	type INodeProperties,
+	type JsonObject,
 } from 'n8n-workflow';
 
-const DEFAULT_TIMEOUT_SECONDS = 300;
+// The Quaind API waits up to 10 minutes for a run before it answers with
+// EXECUTION_TIMEOUT, so the default leaves a little room on top of that.
+const DEFAULT_TIMEOUT_SECONDS = 630;
+
+const ERROR_MESSAGES: Record<string, string> = {
+	API_KEY_MISSING: 'No API key was sent. Check the Quaind API credential.',
+	INVALID_API_KEY: 'The API key is invalid. Check the Quaind API credential.',
+	COLLECTION_NOT_FOUND: 'No collection with this ID exists in your Quaind account.',
+	EXECUTION_TIMEOUT: 'The run did not finish within 10 minutes, the maximum the Quaind API waits.',
+	EXECUTION_CANCELLED: 'The run was cancelled before it finished.',
+	RESULT_NOT_FOUND: 'The run finished, but Quaind could not find its result.',
+	INVALID_REQUEST_METHOD: 'The request used the wrong HTTP method.',
+};
 
 const showOnlyForCollectionExecute = {
 	operation: ['execute'],
@@ -13,17 +30,52 @@ const showOnlyForCollectionExecute = {
 };
 
 /**
- * Runs can take anywhere from seconds to many minutes, so the request timeout
- * is user-configurable instead of using n8n's default.
+ * Checks the collection ID and applies the user-configurable timeout.
+ * Runs can take anywhere from seconds to minutes, so n8n's default is too short.
  */
-export async function setExecuteTimeout(
+export async function prepareExecuteRequest(
 	this: IExecuteSingleFunctions,
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
+	const collectionId = String(this.getNodeParameter('collectionId', '')).trim();
+	if (!/^\d+$/.test(collectionId)) {
+		throw new NodeOperationError(this.getNode(), 'Collection ID must be a number', {
+			description: `Received "${collectionId}". You can find the ID of a collection in Quaind.`,
+		});
+	}
+
 	const options = this.getNodeParameter('options', {}) as IDataObject;
 	const timeoutSeconds = (options.timeout as number | undefined) ?? DEFAULT_TIMEOUT_SECONDS;
 	requestOptions.timeout = timeoutSeconds * 1000;
 	return requestOptions;
+}
+
+/**
+ * The Quaind API answers HTTP 200 for errors too and puts the reason in
+ * `errorCode`. Turn those into node errors, and return only the run result.
+ */
+export async function handleExecuteResponse(
+	this: IExecuteSingleFunctions,
+	items: INodeExecutionData[],
+	response: IN8nHttpFullResponse,
+): Promise<INodeExecutionData[]> {
+	const body = (response.body ?? {}) as IDataObject;
+
+	if (typeof body.errorCode === 'string') {
+		const code = body.errorCode;
+		throw new NodeApiError(this.getNode(), body as JsonObject, {
+			message: ERROR_MESSAGES[code] ?? `Quaind returned the error ${code}`,
+			description: `Error code: ${code}`,
+		});
+	}
+
+	if (body.result === undefined || body.result === null) {
+		throw new NodeApiError(this.getNode(), body as JsonObject, {
+			message: 'Quaind returned an unexpected response without a run result',
+		});
+	}
+
+	return [{ json: body.result as IDataObject }];
 }
 
 export const collectionExecuteDescription: INodeProperties[] = [
@@ -35,7 +87,7 @@ export const collectionExecuteDescription: INodeProperties[] = [
 		displayOptions: { show: showOnlyForCollectionExecute },
 		default: '',
 		placeholder: 'e.g. 6',
-		description: 'The ID of the collection to run',
+		description: 'The numeric ID of the collection to run',
 	},
 	{
 		displayName: 'Options',
@@ -52,7 +104,7 @@ export const collectionExecuteDescription: INodeProperties[] = [
 				typeOptions: { minValue: 1 },
 				default: DEFAULT_TIMEOUT_SECONDS,
 				description:
-					'How long to wait for the run to finish before the request fails. Increase this for long-running collections.',
+					'How long to wait for the response before the request fails. The Quaind API itself waits up to 10 minutes for a run.',
 			},
 		],
 	},

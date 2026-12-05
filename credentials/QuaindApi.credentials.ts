@@ -36,11 +36,23 @@ export class QuaindApi implements ICredentialType {
 	};
 
 	// Listing collections is read-only, so it is safe for checking the key.
+	// The API answers HTTP 200 even for a bad key and reports the problem in
+	// `errorCode`, so the body has to be checked, not only the status code.
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: 'https://backend.quaind.com',
 			url: '/Collection/list',
 			method: 'GET',
 		},
+		rules: [
+			{
+				type: 'responseSuccessBody',
+				properties: {
+					key: 'errorCode',
+					value: 'INVALID_API_KEY',
+					message: 'Invalid API key',
+				},
+			},
+		],
 	};
 }

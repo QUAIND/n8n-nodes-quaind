@@ -1,5 +1,9 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { collectionExecuteDescription, setExecuteTimeout } from './execute';
+import {
+	collectionExecuteDescription,
+	handleExecuteResponse,
+	prepareExecuteRequest,
+} from './execute';
 
 const showOnlyForCollections = {
 	resource: ['collection'],
@@ -26,7 +30,10 @@ export const collectionDescription: INodeProperties[] = [
 						url: '=/execute/{{ toPathSegment($parameter.collectionId) }}',
 					},
 					send: {
-						preSend: [setExecuteTimeout],
+						preSend: [prepareExecuteRequest],
+					},
+					output: {
+						postReceive: [handleExecuteResponse],
 					},
 				},
 			},
