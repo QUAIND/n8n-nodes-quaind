@@ -10,7 +10,7 @@ export class QuaindApi implements ICredentialType {
 
 	displayName = 'Quaind API';
 
-	icon = { light: 'file:../nodes/Quaind/quaind.svg', dark: 'file:../nodes/Quaind/quaind.dark.svg' } as const;
+	icon = { light: 'file:../nodes/Quaind/quaind.svg', dark: 'file:../nodes/Quaind/quaind.svg' } as const;
 
 	documentationUrl = 'https://github.com/QUAIND/n8n-nodes-quaind?tab=readme-ov-file#credentials';
 

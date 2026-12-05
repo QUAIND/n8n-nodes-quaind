@@ -5,7 +5,7 @@ export class Quaind implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Quaind',
 		name: 'quaind',
-		icon: { light: 'file:quaind.svg', dark: 'file:quaind.dark.svg' },
+		icon: { light: 'file:quaind.svg', dark: 'file:quaind.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
