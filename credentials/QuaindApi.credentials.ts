@@ -1,4 +1,9 @@
-import type { IAuthenticateGeneric, ICredentialType, INodeProperties } from 'n8n-workflow';
+import type {
+	IAuthenticateGeneric,
+	ICredentialTestRequest,
+	ICredentialType,
+	INodeProperties,
+} from 'n8n-workflow';
 
 export class QuaindApi implements ICredentialType {
 	name = 'quaindApi';
@@ -27,6 +32,15 @@ export class QuaindApi implements ICredentialType {
 			headers: {
 				'X-Api-Key': '={{$credentials.apiKey}}',
 			},
+		},
+	};
+
+	// Listing collections is read-only, so it is safe for checking the key.
+	test: ICredentialTestRequest = {
+		request: {
+			baseURL: 'https://backend.quaind.com',
+			url: '/Collection/list',
+			method: 'GET',
 		},
 	};
 }
