@@ -27,7 +27,8 @@ export const collectionDescription: INodeProperties[] = [
 				routing: {
 					request: {
 						method: 'POST',
-						url: '=/execute/{{ toPathSegment($parameter.collectionId) }}',
+						// The final URL is set in prepareExecuteRequest once the ID is validated.
+						url: '=/execute/{{ $parameter.collectionId }}',
 					},
 					send: {
 						preSend: [prepareExecuteRequest],

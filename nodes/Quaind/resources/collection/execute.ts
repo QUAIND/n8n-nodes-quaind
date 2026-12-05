@@ -44,6 +44,10 @@ export async function prepareExecuteRequest(
 		});
 	}
 
+	// The ID is digits only at this point, so it is safe in the URL path
+	// without toPathSegment (which older n8n versions do not have).
+	requestOptions.url = `/execute/${collectionId}`;
+
 	const options = this.getNodeParameter('options', {}) as IDataObject;
 	const timeoutSeconds = (options.timeout as number | undefined) ?? DEFAULT_TIMEOUT_SECONDS;
 	requestOptions.timeout = timeoutSeconds * 1000;

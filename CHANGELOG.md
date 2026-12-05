@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Works on n8n versions older than 2.46.1: the request URL no longer uses the `toPathSegment` expression helper. The collection ID is still validated as numeric.
+
 ## 0.1.0
 
 - Initial release.
