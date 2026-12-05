@@ -55,5 +55,8 @@
   },
   "bugs": {
     "url": "https://github.com/QUAIND/n8n-nodes-quaind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
