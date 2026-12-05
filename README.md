@@ -44,7 +44,7 @@ The node sends the key in the `X-Api-Key` header of every request.
 
 ## Compatibility
 
-This node needs n8n 2.46.1 or later.
+The node uses no features of recent n8n versions, so it also works on older self-hosted versions (for example 2.15). If you hit a compatibility problem, please [open an issue](https://github.com/QUAIND/n8n-nodes-quaind/issues).
 
 ## Usage
 
@@ -68,6 +68,10 @@ A collection can also push data into n8n on its own: add an **HTTP request** ste
 * [Quaind API documentation](https://api-docs.quaind.com/docs/quaind-api/)
 
 ## Version history
+
+### 0.1.1
+
+Works on n8n versions older than 2.46.1.
 
 ### 0.1.0
 
