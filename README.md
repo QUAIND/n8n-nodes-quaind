@@ -26,8 +26,12 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
   | Field | Description |
   |---|---|
-  | Collection ID | The ID of the collection to run. You can use an expression to set it from earlier nodes. |
-  | Options → Timeout (Seconds) | How long to wait for the run to finish. Default: 300. Increase it for long-running collections. |
+  | Collection ID | The numeric ID of the collection to run. You can use an expression to set it from earlier nodes. |
+  | Options → Timeout (Seconds) | How long n8n waits for the response. Default: 630. The Quaind API itself waits up to 10 minutes for a run. |
+
+  The output is the run result: `id`, `browser`, `browserVersion`, `collectionId`, `status`, `started`, `finished` (epoch milliseconds), and `stepExecutions`, which holds each step's `status`, timing, `data` and `error`, keyed by step ID.
+
+  If Quaind reports an error (for example an invalid API key, an unknown collection ID, or a run that takes longer than 10 minutes), the node fails with a readable message. Turn on **Continue On Fail** in the node settings to handle these errors in the workflow instead.
 
 ## Credentials
 
@@ -51,7 +55,7 @@ This node needs n8n 2.46.1 or later.
 3. Enter the **Collection ID**.
 4. Connect the next node and map fields from the Quaind output, for example to send extracted data to a spreadsheet, a database or Slack.
 
-The node waits for the run to complete, so the time a node takes depends on the collection. If a run regularly takes longer than five minutes, raise **Options → Timeout (Seconds)**.
+The node waits for the run to complete, so the time the node takes depends on the collection. The Quaind API waits at most 10 minutes for a run.
 
 ### Send data from Quaind back to n8n
 
