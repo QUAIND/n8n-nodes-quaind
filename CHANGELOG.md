@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Node version 1.1: the Collection field lists the collections in your Quaind account (via `GET /Collection/list`), with a **By ID** mode for IDs and expressions.
+- Existing workflows stay on node version 1 and keep the plain Collection ID field.
+
 ## 0.1.1
 
 - Works on n8n versions older than 2.46.1: the request URL no longer uses the `toPathSegment` expression helper. The collection ID is still validated as numeric.
