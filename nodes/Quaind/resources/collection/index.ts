@@ -28,7 +28,7 @@ export const collectionDescription: INodeProperties[] = [
 					request: {
 						method: 'POST',
 						// The final URL is set in prepareExecuteRequest once the ID is validated.
-						url: '=/execute/{{ $parameter.collectionId }}',
+						url: '/execute',
 					},
 					send: {
 						preSend: [prepareExecuteRequest],

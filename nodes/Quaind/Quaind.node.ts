@@ -1,5 +1,6 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { collectionDescription } from './resources/collection';
+import { getCollections } from './listSearch/getCollections';
 
 export class Quaind implements INodeType {
 	description: INodeTypeDescription = {
@@ -7,7 +8,9 @@ export class Quaind implements INodeType {
 		name: 'quaind',
 		icon: { light: 'file:quaind.svg', dark: 'file:quaind.svg' },
 		group: ['transform'],
-		version: 1,
+		// 1.1 replaces the plain Collection ID field with a collection picker.
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Run Quaind browser automation collections',
 		defaults: {
@@ -39,5 +42,11 @@ export class Quaind implements INodeType {
 			},
 			...collectionDescription,
 		],
+	};
+
+	methods = {
+		listSearch: {
+			getCollections,
+		},
 	};
 }

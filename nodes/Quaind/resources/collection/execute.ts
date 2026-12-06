@@ -37,7 +37,11 @@ export async function prepareExecuteRequest(
 	this: IExecuteSingleFunctions,
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
-	const collectionId = String(this.getNodeParameter('collectionId', '')).trim();
+	// Version 1 has a plain Collection ID field, 1.1 a collection picker.
+	const collectionId =
+		this.getNode().typeVersion >= 1.1
+			? String(this.getNodeParameter('collection', '', { extractValue: true })).trim()
+			: String(this.getNodeParameter('collectionId', '')).trim();
 	if (!/^\d+$/.test(collectionId)) {
 		throw new NodeOperationError(this.getNode(), 'Collection ID must be a number', {
 			description: `Received "${collectionId}". You can find the ID of a collection in Quaind.`,
@@ -84,11 +88,49 @@ export async function handleExecuteResponse(
 
 export const collectionExecuteDescription: INodeProperties[] = [
 	{
+		displayName: 'Collection',
+		name: 'collection',
+		type: 'resourceLocator',
+		required: true,
+		displayOptions: {
+			show: { ...showOnlyForCollectionExecute, '@version': [{ _cnd: { gte: 1.1 } }] },
+		},
+		default: { mode: 'list', value: '' },
+		description: 'The collection to run',
+		modes: [
+			{
+				displayName: 'From List',
+				name: 'list',
+				type: 'list',
+				placeholder: 'Select a collection...',
+				typeOptions: {
+					searchListMethod: 'getCollections',
+					searchable: true,
+				},
+			},
+			{
+				displayName: 'By ID',
+				name: 'id',
+				type: 'string',
+				placeholder: 'e.g. 6',
+				validation: [
+					{
+						type: 'regex',
+						properties: {
+							regex: '^\\s*\\d+\\s*$',
+							errorMessage: 'Collection ID must be a number',
+						},
+					},
+				],
+			},
+		],
+	},
+	{
 		displayName: 'Collection ID',
 		name: 'collectionId',
 		type: 'string',
 		required: true,
-		displayOptions: { show: showOnlyForCollectionExecute },
+		displayOptions: { show: { ...showOnlyForCollectionExecute, '@version': [1] } },
 		default: '',
 		placeholder: 'e.g. 6',
 		description: 'The numeric ID of the collection to run',

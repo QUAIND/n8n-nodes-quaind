@@ -26,7 +26,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
   | Field | Description |
   |---|---|
-  | Collection ID | The numeric ID of the collection to run. You can use an expression to set it from earlier nodes. |
+  | Collection | The collection to run. **From List** shows the collections in your Quaind account by name. **By ID** takes a numeric collection ID, which you can also set with an expression from earlier nodes. |
   | Options → Timeout (Seconds) | How long n8n waits for the response. Default: 630. The Quaind API itself waits up to 10 minutes for a run. |
 
   The output is the run result: `id`, `browser`, `browserVersion`, `collectionId`, `status`, `started`, `finished` (epoch milliseconds), and `stepExecutions`, which holds each step's `status`, timing, `data` and `error`, keyed by step ID.
@@ -52,7 +52,7 @@ The node uses no features of recent n8n versions, so it also works on older self
 
 1. Add a trigger, for example **Schedule Trigger** or **Manual Trigger**.
 2. Add the **Quaind** node, select your credential, and choose **Collection → Execute**.
-3. Enter the **Collection ID**.
+3. Pick the collection from the **Collection** list, or switch to **By ID** and enter its ID.
 4. Connect the next node and map fields from the Quaind output, for example to send extracted data to a spreadsheet, a database or Slack.
 
 The node waits for the run to complete, so the time the node takes depends on the collection. The Quaind API waits at most 10 minutes for a run.
@@ -68,6 +68,10 @@ A collection can also push data into n8n on its own: add an **HTTP request** ste
 * [Quaind API documentation](https://api-docs.quaind.com/docs/quaind-api/)
 
 ## Version history
+
+### 0.2.0
+
+The Collection field is now a picker that lists your collections by name, with a **By ID** mode. Existing workflows keep the plain Collection ID field.
 
 ### 0.1.1
 
