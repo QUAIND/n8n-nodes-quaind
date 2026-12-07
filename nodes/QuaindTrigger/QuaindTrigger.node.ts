@@ -19,11 +19,11 @@ const EVENT_COLLECTION_FINISHED = 'collection.finished';
 // Deliveries older than this are rejected, so a captured request can't be replayed later.
 const MAX_DELIVERY_AGE_MS = 5 * 60 * 1000;
 
-// Run status values used by Quaind results.
+// Run status values reported by the Quaind worker (reuse/teststep/collection.py):
+// 0 success, 10 failure (30 is "in progress" and never reaches a finished run).
 const RUN_STATUS: Record<string, number> = {
 	succeeded: 0,
 	failed: 10,
-	unstable: 20,
 };
 
 type WebhookStaticData = {
@@ -183,7 +183,6 @@ export class QuaindTrigger implements INodeType {
 				options: [
 					{ name: 'Failed', value: 'failed' },
 					{ name: 'Succeeded', value: 'succeeded' },
-					{ name: 'Unstable', value: 'unstable' },
 				],
 				default: [],
 				description:

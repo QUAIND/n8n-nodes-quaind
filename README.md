@@ -41,7 +41,7 @@ Starts the workflow the moment a Quaind collection run finishes, whether the run
 |---|---|
 | Trigger On | **One Collection** or **All Collections** in your account. |
 | Collection | The collection to watch (**From List** or **By ID**). Shown for **One Collection**. |
-| Run Status | Only start for runs that **Succeeded**, **Failed** or were **Unstable**. Leave empty for every finished run. |
+| Run Status | Only start for runs that **Succeeded** or **Failed**. Leave empty for every finished run. |
 
 How it works:
 
