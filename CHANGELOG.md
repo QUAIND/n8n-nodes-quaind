@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- New **Quaind Trigger** node: starts the workflow when a collection run finishes (`collection.finished` webhook), for one collection or all collections, with an optional run-status filter.
+- The trigger registers and removes its Quaind webhook automatically, and verifies each delivery's HMAC signature and timestamp.
+
 ## 0.2.0
 
 - Node version 1.1: the Collection field lists the collections in your Quaind account (via `GET /Collection/list`), with a **By ID** mode for IDs and expressions.
