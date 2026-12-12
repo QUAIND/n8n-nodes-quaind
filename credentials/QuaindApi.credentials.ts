@@ -53,6 +53,14 @@ export class QuaindApi implements ICredentialType {
 					message: 'Invalid API key',
 				},
 			},
+			{
+				type: 'responseSuccessBody',
+				properties: {
+					key: 'errorCode',
+					value: 'API_KEY_EXPIRED',
+					message: 'API key has expired; generate a new one in your Quaind account',
+				},
+			},
 		],
 	};
 }

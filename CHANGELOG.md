@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Expired API keys (`API_KEY_EXPIRED`) get their own message, in the node and in the credential test.
+
 ## 0.2.0
 
 - Node version 1.1: the Collection field lists the collections in your Quaind account (via `GET /Collection/list`), with a **By ID** mode for IDs and expressions.

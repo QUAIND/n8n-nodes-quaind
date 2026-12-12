@@ -17,6 +17,7 @@ const DEFAULT_TIMEOUT_SECONDS = 630;
 const ERROR_MESSAGES: Record<string, string> = {
 	API_KEY_MISSING: 'No API key was sent. Check the Quaind API credential.',
 	INVALID_API_KEY: 'The API key is invalid. Check the Quaind API credential.',
+	API_KEY_EXPIRED: 'The API key has expired. Generate a new one in your Quaind account and update the Quaind API credential.',
 	COLLECTION_NOT_FOUND: 'No collection with this ID exists in your Quaind account.',
 	EXECUTION_TIMEOUT: 'The run did not finish within 10 minutes, the maximum the Quaind API waits.',
 	EXECUTION_CANCELLED: 'The run was cancelled before it finished.',
