@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Expired API keys (`API_KEY_EXPIRED`) get their own message, in the node and in the credential test.
+
 ## 0.3.0
 
 - New **Quaind Trigger** node: starts the workflow when a collection run finishes (`collection.finished` webhook), for one collection or all collections, with an optional run-status filter.
