@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
-- Expired API keys (`API_KEY_EXPIRED`) get their own message, in the node and in the credential test.
+- New **Quaind Trigger** node: starts the workflow when a collection run finishes (`collection.finished` webhook), for one collection or all collections, with an optional run-status filter.
+- The trigger registers and removes its Quaind webhook automatically, and verifies each delivery's HMAC signature and timestamp.
 
 ## 0.2.0
 

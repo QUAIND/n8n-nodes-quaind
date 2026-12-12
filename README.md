@@ -1,6 +1,6 @@
 # @quaind/n8n-nodes-quaind
 
-This is an n8n community node. It lets you run [Quaind](https://quaind.com) collections from your n8n workflows.
+This is an n8n community node. It lets you run [Quaind](https://quaind.com) collections from your n8n workflows, and start workflows when a collection run finishes.
 
 Quaind is a no-code browser automation platform. You build web workflows visually (clicks, form fills, assertions, data extraction) as *collections*, and Quaind runs them in its cloud. With this node, n8n can start a collection and use the run result in later steps — giving your workflows "browser hands" for sites that have no API.
 
@@ -33,6 +33,24 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
   If Quaind reports an error (for example an invalid API key, an unknown collection ID, or a run that takes longer than 10 minutes), the node fails with a readable message. Turn on **Continue On Fail** in the node settings to handle these errors in the workflow instead.
 
+### Quaind Trigger
+
+Starts the workflow the moment a Quaind collection run finishes, whether the run was scheduled in Quaind, started by hand, or started from n8n.
+
+| Field | Description |
+|---|---|
+| Trigger On | **One Collection** or **All Collections** in your account. |
+| Collection | The collection to watch (**From List** or **By ID**). Shown for **One Collection**. |
+| Run Status | Only start for runs that **Succeeded** or **Failed**. Leave empty for every finished run. |
+
+How it works:
+
+- When you activate the workflow (or click **Listen for test event**), the node registers its webhook URL with Quaind. Deactivating the workflow removes it again. You can see these webhooks in Quaind, labelled with the workflow name.
+- Quaind signs every delivery. The node checks the signature and rejects deliveries older than five minutes, so only genuine, fresh events start the workflow.
+- Your n8n instance must be reachable from the internet, because Quaind only sends webhooks to public addresses.
+
+The output contains `event`, `deliveryId`, `timestamp`, `collection` (`id`, `name`) and `result`, which has the same shape as the output of **Collection → Execute**.
+
 ## Credentials
 
 You need a Quaind account and an API key.
@@ -57,9 +75,11 @@ The node uses no features of recent n8n versions, so it also works on older self
 
 The node waits for the run to complete, so the time the node takes depends on the collection. The Quaind API waits at most 10 minutes for a run.
 
-### Send data from Quaind back to n8n
+### React to runs that Quaind schedules
 
-A collection can also push data into n8n on its own: add an **HTTP request** step at the end of the collection that posts to the URL of an n8n **Webhook** node.
+1. Add the **Quaind Trigger**, select your credential and pick a collection.
+2. Optionally set **Run Status** to **Failed** to only react to failed runs.
+3. Connect the next node, for example Slack or email for an alert, or a spreadsheet for extracted data, and activate the workflow.
 
 ## Resources
 
@@ -68,6 +88,10 @@ A collection can also push data into n8n on its own: add an **HTTP request** ste
 * [Quaind API documentation](https://api-docs.quaind.com/docs/quaind-api/)
 
 ## Version history
+
+### 0.3.0
+
+New **Quaind Trigger** node: starts a workflow instantly when a collection run finishes.
 
 ### 0.2.0
 
