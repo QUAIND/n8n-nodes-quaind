@@ -1,6 +1,6 @@
 {
-	"node": "@quaind/n8n-nodes-quaind",
-	"nodeVersion": "1.0",
+	"node": "@quaind/n8n-nodes-quaind.quaind",
+	"nodeVersion": "1.1",
 	"codexVersion": "1.0",
 	"categories": ["Development"],
 	"resources": {
