@@ -125,6 +125,7 @@ export class QuaindTrigger implements INodeType {
 				displayName: 'Trigger On',
 				name: 'scope',
 				type: 'options',
+				required: true,
 				noDataExpression: true,
 				options: [
 					{
@@ -177,16 +178,25 @@ export class QuaindTrigger implements INodeType {
 				],
 			},
 			{
-				displayName: 'Run Status',
-				name: 'statuses',
-				type: 'multiOptions',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				options: [
-					{ name: 'Failed', value: 'failed' },
-					{ name: 'Succeeded', value: 'succeeded' },
+					{
+						displayName: 'Run Status',
+						name: 'statuses',
+						type: 'multiOptions',
+						options: [
+							{ name: 'Failed', value: 'failed' },
+							{ name: 'Succeeded', value: 'succeeded' },
+						],
+						default: [],
+						description:
+							'Only start the workflow for runs with one of these statuses. Leave empty for every finished run.',
+					},
 				],
-				default: [],
-				description:
-					'Only start the workflow for runs with one of these statuses. Leave empty for every finished run.',
 			},
 		],
 	};
@@ -312,7 +322,7 @@ export class QuaindTrigger implements INodeType {
 		const data = (body.data ?? {}) as IDataObject;
 		const result = (data.result ?? {}) as IDataObject;
 
-		const statuses = this.getNodeParameter('statuses', []) as string[];
+		const statuses = this.getNodeParameter('options.statuses', []) as string[];
 		if (
 			statuses.length > 0 &&
 			!statuses.some((status) => RUN_STATUS[status] === result.status)

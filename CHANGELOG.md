@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Fixes from the n8n verification review: the Quaind node's codex now uses `@quaind/n8n-nodes-quaind.quaind` as its node identifier and `nodeVersion` 1.1.
+- Quaind Trigger: **Trigger On** is marked required, and **Run Status** moved into an **Options** collection. Workflows that set a Run Status filter before 0.3.3 need it set again under Options.
+
 ## 0.3.2
 
 - Expired API keys (`API_KEY_EXPIRED`) get their own message, in the node and in the credential test.
