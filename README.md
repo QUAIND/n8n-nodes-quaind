@@ -27,6 +27,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
   | Field | Description |
   |---|---|
   | Collection | The collection to run. **From List** shows the collections in your Quaind account by name. **By ID** takes a numeric collection ID, which you can also set with an expression from earlier nodes. |
+  | Options → Inputs | Values for the collection's inputs, as JSON. See [Pass values to a collection](#pass-values-to-a-collection). |
   | Options → Timeout (Seconds) | How long n8n waits for the response. Default: 630. The Quaind API itself waits up to 10 minutes for a run. |
 
   The output is the run result: `id`, `browser`, `browserVersion`, `collectionId`, `status`, `started`, `finished` (epoch milliseconds), and `stepExecutions`, which holds each step's `status`, timing, `data` and `error`, keyed by step ID.
@@ -41,7 +42,7 @@ Starts the workflow the moment a Quaind collection run finishes, whether the run
 |---|---|
 | Trigger On | **One Collection** or **All Collections** in your account. |
 | Collection | The collection to watch (**From List** or **By ID**). Shown for **One Collection**. |
-| Run Status | Only start for runs that **Succeeded** or **Failed**. Leave empty for every finished run. |
+| Options → Run Status | Only start for runs that **Succeeded** or **Failed**. Leave empty for every finished run. |
 
 How it works:
 
@@ -75,10 +76,30 @@ The node uses no features of recent n8n versions, so it also works on older self
 
 The node waits for the run to complete, so the time the node takes depends on the collection. The Quaind API waits at most 10 minutes for a run.
 
+### Pass values to a collection
+
+A collection can have inputs: values that are different in each run, such as a customer name. You define them on the **Inputs** tab of the collection in Quaind, each with a path that says where its value is in the JSON.
+
+1. In the **Quaind** node, choose **Add Option → Inputs**.
+2. Enter a JSON with each value at its path. For inputs with the paths `order.customer` and `order.items[0].sku`:
+
+   ```json
+   {
+     "order": {
+       "customer": "Jane Miller",
+       "items": [{ "sku": "CHAIR-01" }]
+     }
+   }
+   ```
+
+To use data from earlier nodes, switch the field to **Expression**. `{{ $json }}` passes on the whole item, which is enough if its structure already matches the paths. To build the JSON from single values, use `{{ { "order": { "customer": $json.name } } }}`, which also handles quotes in the data.
+
+Inputs without a value use their default. If a required input has no value, the run doesn't start and the node names the input.
+
 ### React to runs that Quaind schedules
 
 1. Add the **Quaind Trigger**, select your credential and pick a collection.
-2. Optionally set **Run Status** to **Failed** to only react to failed runs.
+2. Optionally add the option **Run Status** and set it to **Failed** to only react to failed runs.
 3. Connect the next node, for example Slack or email for an alert, or a spreadsheet for extracted data, and activate the workflow.
 
 ## Resources
@@ -88,6 +109,10 @@ The node waits for the run to complete, so the time the node takes depends on th
 * [Quaind API documentation](https://api-docs.quaind.com/docs/quaind-api/)
 
 ## Version history
+
+### 0.4.0
+
+**Collection → Execute** can pass values to the collection's inputs.
 
 ### 0.3.0
 
