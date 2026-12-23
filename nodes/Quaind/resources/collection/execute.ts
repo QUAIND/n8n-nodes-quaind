@@ -21,6 +21,8 @@ const ERROR_MESSAGES: Record<string, string> = {
 	COLLECTION_NOT_FOUND: 'No collection with this ID exists in your Quaind account.',
 	EXECUTION_TIMEOUT: 'The run did not finish within 10 minutes, the maximum the Quaind API waits.',
 	EXECUTION_CANCELLED: 'The run was cancelled before it finished.',
+	MISSING_REQUIRED_INPUTS: 'The collection has required inputs without a value. Set them in Options → Inputs.',
+	INVALID_JSON: 'Quaind could not read the inputs. They must be a JSON object.',
 	RESULT_NOT_FOUND: 'The run finished, but Quaind could not find its result.',
 	INVALID_REQUEST_METHOD: 'The request used the wrong HTTP method.',
 };
@@ -31,7 +33,40 @@ const showOnlyForCollectionExecute = {
 };
 
 /**
- * Checks the collection ID and applies the user-configurable timeout.
+ * Reads the Inputs option: a JSON text, or an object if it was set with an
+ * expression. Returns undefined if it is empty.
+ */
+function parseInputs(this: IExecuteSingleFunctions, value: unknown): IDataObject | undefined {
+	let inputs = value;
+	if (typeof inputs === 'string') {
+		if (inputs.trim() === '') {
+			return undefined;
+		}
+		try {
+			inputs = JSON.parse(inputs);
+		} catch (error) {
+			throw new NodeOperationError(this.getNode(), 'Inputs is not valid JSON', {
+				description: (error as Error).message,
+				itemIndex: this.getItemIndex(),
+			});
+		}
+	}
+	if (inputs === undefined || inputs === null) {
+		return undefined;
+	}
+	// Quaind accepts a list too, for paths like [0].sku.
+	if (typeof inputs !== 'object') {
+		throw new NodeOperationError(this.getNode(), 'Inputs must be a JSON object', {
+			description: 'For example {"customer": "Jane Miller"}',
+			itemIndex: this.getItemIndex(),
+		});
+	}
+	return inputs as IDataObject;
+}
+
+/**
+ * Checks the collection ID, adds the values of the collection's inputs and
+ * applies the user-configurable timeout.
  * Runs can take anywhere from seconds to minutes, so n8n's default is too short.
  */
 export async function prepareExecuteRequest(
@@ -54,6 +89,11 @@ export async function prepareExecuteRequest(
 	requestOptions.url = `/execute/${collectionId}`;
 
 	const options = this.getNodeParameter('options', {}) as IDataObject;
+	const inputs = parseInputs.call(this, options.inputs);
+	if (inputs !== undefined) {
+		requestOptions.body = inputs;
+	}
+
 	const timeoutSeconds = (options.timeout as number | undefined) ?? DEFAULT_TIMEOUT_SECONDS;
 	requestOptions.timeout = timeoutSeconds * 1000;
 	return requestOptions;
@@ -72,9 +112,11 @@ export async function handleExecuteResponse(
 
 	if (typeof body.errorCode === 'string') {
 		const code = body.errorCode;
+		const missing =
+			code === 'MISSING_REQUIRED_INPUTS' && Array.isArray(body.params) ? body.params.join(', ') : '';
 		throw new NodeApiError(this.getNode(), body as JsonObject, {
 			message: ERROR_MESSAGES[code] ?? `Quaind returned the error ${code}`,
-			description: `Error code: ${code}`,
+			description: missing ? `Missing: ${missing}` : `Error code: ${code}`,
 		});
 	}
 
@@ -144,6 +186,15 @@ export const collectionExecuteDescription: INodeProperties[] = [
 		displayOptions: { show: showOnlyForCollectionExecute },
 		default: {},
 		options: [
+			{
+				displayName: 'Inputs',
+				name: 'inputs',
+				type: 'json',
+				default: '{}',
+				placeholder: 'e.g. {"order": {"customer": "Jane Miller"}}',
+				description:
+					"Values for the collection's inputs, as JSON. Put each value at the path set on the Inputs tab of the collection in Quaind. Inputs without a value use their default.",
+			},
 			{
 				displayName: 'Timeout (Seconds)',
 				name: 'timeout',

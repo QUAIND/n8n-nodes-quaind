@@ -32,3 +32,7 @@ jobs:
 
       - name: Run build
         run: 'npm run build'
+
+      # The newest rules of n8n's verification review. Fails on warnings too.
+      - name: Run n8n package scanner
+        run: 'npm run scan'

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- **Collection → Execute**: new option **Inputs**, a JSON with the values of the collection's inputs for this run. If a required input has no value, the node fails and names it.
+- Updated n8n's linter. Pull requests and releases now also run n8n's package scanner and fail on its warnings, the same ones the verification review reports.
+
 ## 0.3.3
 
 - Fixes from the n8n verification review: the Quaind node's codex now uses `@quaind/n8n-nodes-quaind.quaind` as its node identifier and `nodeVersion` 1.1.
