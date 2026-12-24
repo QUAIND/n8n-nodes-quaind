@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- The API key is now sent as `Authorization: Bearer <key>` instead of in the `X-Api-Key` header. Existing credentials keep working; there is nothing to change in your workflows.
+
 ## 0.4.0
 
 - **Collection → Execute**: new option **Inputs**, a JSON with the values of the collection's inputs for this run. If a required input has no value, the node fails and names it.
