@@ -59,7 +59,7 @@ You need a Quaind account and an API key.
 1. Get the API key for your Quaind account. If you don't have an account yet, [request a free trial](https://quaind.com/Inquiry/).
 2. In n8n, go to **Credentials → Add credential**, search for **Quaind API**, and paste the key.
 
-The node sends the key in the `X-Api-Key` header of every request.
+The node sends the key as `Authorization: Bearer <key>` with every request.
 
 ## Compatibility
 
